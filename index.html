@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D9488" id="meta-theme-color" />
+  <meta name="description" content="Calendário de plantões e agendas de ultrassonografia com cálculo automático de fixo, exames realizados e controle financeiro." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PlantãoUSG" />
+
+  <title>PlantãoUSG — Agenda e Plantões</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/icon.svg" alt="" class="brand-logo" width="32" height="32" />
+        <div class="brand-text">
+          <h1 class="brand-title">PlantãoUSG</h1>
+          <span class="brand-sub" id="topbar-subtitle">Agenda &amp; Produção</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-install-top" class="pill-btn pill-primary hidden" title="Instalar app na tela inicial">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Instalar</span>
+        </button>
+        <button type="button" id="btn-theme-toggle" class="icon-btn" aria-label="Alternar tema" title="Alternar tema claro/escuro">
+          <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- VIEW 1: CALENDÁRIO -->
+      <section id="view-calendar" class="view active" aria-label="Calendário de plantões e agendas">
+        <!-- Month Navigation -->
+        <div class="month-bar">
+          <div class="month-nav-group">
+            <button type="button" id="btn-prev-month" class="icon-btn" aria-label="Mês anterior">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button type="button" id="btn-month-label" class="month-title-btn" title="Ir para o mês atual">
+              <span id="calendar-month-label">Dezembro 2026</span>
+            </button>
+            <button type="button" id="btn-next-month" class="icon-btn" aria-label="Próximo mês">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+          <button type="button" id="btn-today" class="pill-btn">Hoje</button>
+        </div>
+
+        <!-- Compact Month Summary Strip -->
+        <div id="month-summary-strip" class="summary-strip"></div>
+
+        <!-- Calendar + Selected Day Split -->
+        <div class="calendar-layout">
+          <div class="card calendar-card" id="calendar-swipe-area">
+            <div class="weekdays-row" aria-hidden="true">
+              <span>Dom</span>
+              <span>Seg</span>
+              <span>Ter</span>
+              <span>Qua</span>
+              <span>Qui</span>
+              <span>Sex</span>
+              <span>Sáb</span>
+            </div>
+            <div id="calendar-grid" class="calendar-grid" role="grid"></div>
+            <div class="calendar-legend">
+              <span class="legend-item"><i class="dot dot-usg"></i>Agenda USG</span>
+              <span class="legend-item"><i class="dot dot-plantao"></i>Plantão</span>
+              <span class="legend-item"><i class="dot dot-extra"></i>Extra</span>
+              <span class="legend-hint">Toque no dia para ver ou lançar</span>
+            </div>
+          </div>
+
+          <div class="day-panel">
+            <div class="day-panel-header" id="day-panel-header"></div>
+            <div id="day-entries-list" class="entries-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: RESUMO / FINANCEIRO -->
+      <section id="view-reports" class="view" aria-label="Resumo financeiro e relatórios">
+        <div id="reports-container"></div>
+      </section>
+
+      <!-- VIEW 3: LOCAIS / CLÍNICAS -->
+      <section id="view-places" class="view" aria-label="Locais e modelos salvos">
+        <div id="places-container"></div>
+      </section>
+
+      <!-- VIEW 4: AJUSTES -->
+      <section id="view-settings" class="view" aria-label="Configurações e backup">
+        <div id="settings-container"></div>
+      </section>
+    </main>
+
+    <!-- Floating Action Button -->
+    <button type="button" id="fab-add" class="fab" aria-label="Adicionar serviço ou plantão" title="Adicionar serviço ou plantão">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span class="fab-label">Novo</span>
+    </button>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navegação principal">
+      <button type="button" class="nav-item active" data-tab="calendar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Agenda</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="reports">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Resumo</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="places">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
+        <span>Locais</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="settings">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Ajustes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: ADICIONAR / EDITAR SERVIÇO -->
+  <div id="entry-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="entry-modal-title">Novo serviço</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="entry-modal" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="entry-form" class="modal-body" novalidate>
+        <input type="hidden" id="entry-id" />
+
+        <!-- Saved Places Quick Fill -->
+        <div id="entry-place-chips-wrap" class="form-group hidden">
+          <label class="form-label">Preencher com local salvo</label>
+          <div id="entry-place-chips" class="chips-scroll"></div>
+        </div>
+
+        <!-- Type Selector -->
+        <div class="form-group">
+          <label class="form-label">Tipo de serviço</label>
+          <div class="segmented-control" id="entry-type-group">
+            <button type="button" class="seg-btn active" data-type="usg">Agenda USG</button>
+            <button type="button" class="seg-btn" data-type="plantao">Plantão</button>
+            <button type="button" class="seg-btn" data-type="extra">Extra</button>
+          </div>
+        </div>
+
+        <!-- Place & Date -->
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="entry-place" class="form-label">Local / Clínica / Hospital</label>
+            <input type="text" id="entry-place" class="input" placeholder="Ex: Clínica Imagem, Hosp. Santa Casa" list="places-datalist" required autocomplete="off" />
+            <datalist id="places-datalist"></datalist>
+          </div>
+          <div class="form-group flex-1">
+            <label for="entry-date" class="form-label">Data</label>
+            <input type="date" id="entry-date" class="input" required />
+          </div>
+        </div>
+
+        <!-- Time Range + Quick Time Chips -->
+        <div class="form-group">
+          <div class="label-row">
+            <label class="form-label">Horário</label>
+            <span id="entry-duration-badge" class="badge badge-muted">6h</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group compact">
+              <input type="time" id="entry-start" class="input" value="07:00" required />
+            </div>
+            <span class="time-sep">até</span>
+            <div class="form-group compact">
+              <input type="time" id="entry-end" class="input" value="13:00" required />
+            </div>
+          </div>
+          <div class="quick-chips" id="quick-time-chips">
+            <button type="button" class="chip-mini" data-start="07:00" data-end="13:00">Manhã 07–13h</button>
+            <button type="button" class="chip-mini" data-start="13:00" data-end="19:00">Tarde 13–19h</button>
+            <button type="button" class="chip-mini" data-start="07:00" data-end="19:00">12h Diurno</button>
+            <button type="button" class="chip-mini" data-start="19:00" data-end="07:00">12h Noturno</button>
+            <button type="button" class="chip-mini" data-start="08:00" data-end="12:00">08–12h</button>
+          </div>
+        </div>
+
+        <!-- Financial Section: Fixo + Exames -->
+        <div class="calc-card">
+          <div class="form-row">
+            <div class="form-group compact flex-1">
+              <label for="entry-fixed" class="form-label">Valor Fixo (R$)</label>
+              <input type="number" id="entry-fixed" class="input input-num" min="0" step="10" inputmode="decimal" placeholder="0,00" />
+            </div>
+            <div class="form-group compact flex-1">
+              <label for="entry-exams" class="form-label">Exames realizados</label>
+              <div class="stepper-input">
+                <button type="button" class="stepper-btn" id="btn-exam-minus" aria-label="Diminuir exame">−</button>
+                <input type="number" id="entry-exams" class="input input-num" min="0" step="1" inputmode="numeric" value="0" />
+                <button type="button" class="stepper-btn" id="btn-exam-plus" aria-label="Adicionar exame">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-exam-row">
+            <span class="muted-xs">Atalhos exames:</span>
+            <button type="button" class="chip-mini" data-add-exams="1">+1</button>
+            <button type="button" class="chip-mini" data-add-exams="5">+5</button>
+            <button type="button" class="chip-mini" data-add-exams="10">+10</button>
+            <div class="exam-rate-inline">
+              <label for="entry-rate">R$/exame:</label>
+              <input type="number" id="entry-rate" class="input-inline-num" min="0" step="1" inputmode="decimal" value="40" />
+            </div>
+          </div>
+
+          <!-- Live Calculation Preview -->
+          <div class="live-total-bar">
+            <div>
+              <div class="live-total-label">Total calculado</div>
+              <div class="live-total-breakdown" id="live-breakdown">Fixo R$ 0,00 + 0 ex × R$ 40,00</div>
+            </div>
+            <div class="live-total-right">
+              <div class="live-total-value" id="live-total">R$ 0,00</div>
+              <div class="live-total-hourly" id="live-hourly">R$ 0,00/h</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status & Color -->
+        <div class="form-group">
+          <label for="entry-status" class="form-label">Status do pagamento</label>
+          <select id="entry-status" class="input">
+            <option value="agendado">Agendado (Previsto)</option>
+            <option value="realizado">Realizado (A receber)</option>
+            <option value="pago">Pago (Recebido)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cor no calendário</label>
+          <div id="entry-color-picker" class="color-swatches"></div>
+        </div>
+
+        <!-- Optional Repeat (only when creating new) -->
+        <div class="form-group" id="entry-repeat-group">
+          <label for="entry-repeat" class="form-label">Repetir agenda</label>
+          <select id="entry-repeat" class="input">
+            <option value="none">Não repetir (apenas este dia)</option>
+            <option value="month_weekly">Toda semana até o fim deste mês</option>
+            <option value="4_weeks">Repetir nas próximas 4 semanas</option>
+          </select>
+        </div>
+
+        <!-- Save Place Preset Checkbox (when creating with new place) -->
+        <label class="checkbox-row" id="save-place-row">
+          <input type="checkbox" id="entry-save-place" />
+          <span>Salvar este local como modelo rápido para próximos lançamentos</span>
+        </label>
+
+        <!-- Notes -->
+        <div class="form-group">
+          <label for="entry-notes" class="form-label">Observações (opcional)</label>
+          <textarea id="entry-notes" class="input textarea" rows="2" placeholder="Ex: Faltaram 2 pacientes, NF enviada, cobertura..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-delete-entry" class="btn btn-danger-ghost hidden">Excluir</button>
+          <button type="button" id="btn-duplicate-entry" class="btn btn-ghost hidden">Duplicar</button>
+          <button type="submit" class="btn btn-primary flex-1">Salvar serviço</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADICIONAR / EDITAR LOCAL -->
+  <div id="place-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="place-modal-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="place-modal-title">Novo local / modelo</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="place-modal" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="place-form" class="modal-body" novalidate>
+        <input type="hidden" id="place-id" />
+        <div class="form-group">
+          <label for="place-name" class="form-label">Nome da clínica ou hospital</label>
+          <input type="text" id="place-name" class="input" placeholder="Ex: Clínica Imagem Centro" required autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="place-type" class="form-label">Tipo padrão</label>
+          <select id="place-type" class="input">
+            <option value="usg">Agenda USG</option>
+            <option value="plantao">Plantão</option>
+            <option value="extra">Extra</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cor no calendário</label>
+          <div id="place-color-picker" class="color-swatches"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="place-start" class="form-label">Início padrão</label>
+            <input type="time" id="place-start" class="input" value="07:00" required />
+          </div>
+          <div class="form-group flex-1">
+            <label for="place-end" class="form-label">Fim padrão</label>
+            <input type="time" id="place-end" class="input" value="13:00" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="place-fixed" class="form-label">Fixo padrão (R$)</label>
+            <input type="number" id="place-fixed" class="input input-num" min="0" step="10" inputmode="decimal" value="0" />
+          </div>
+          <div class="form-group flex-1">
+            <label for="place-rate" class="form-label">Valor por exame (R$)</label>
+            <input type="number" id="place-rate" class="input input-num" min="0" step="1" inputmode="decimal" value="40" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-delete-place" class="btn btn-danger-ghost hidden">Excluir</button>
+          <button type="submit" class="btn btn-primary flex-1">Salvar local</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RELATÓRIO WHATSAPP / NOTA FISCAL -->
+  <div id="whatsapp-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="whatsapp-modal-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="whatsapp-modal-title">Resumo para WhatsApp / NF</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="whatsapp-modal" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="wa-place-filter" class="form-label">Filtrar por local</label>
+          <select id="wa-place-filter" class="input"></select>
+        </div>
+        <pre id="wa-preview-text" class="wa-preview"></pre>
+        <div class="modal-footer">
+          <button type="button" id="btn-wa-share" class="btn btn-ghost hidden">Compartilhar</button>
+          <button type="button" id="btn-wa-copy" class="btn btn-primary flex-1">Copiar texto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-sheet modal-compact">
+      <div class="modal-header">
+        <h2 id="confirm-title">Confirmar ação</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" class="confirm-msg"></p>
+        <div class="modal-footer">
+          <button type="button" id="confirm-cancel" class="btn btn-ghost flex-1">Cancelar</button>
+          <button type="button" id="confirm-ok" class="btn btn-danger flex-1">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for JSON Backup import -->
+  <input type="file" id="backup-file-input" accept="application/json,.json" class="hidden" />
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
